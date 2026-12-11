@@ -2,14 +2,20 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/hlavni"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FFF8EE"
     android:padding="16dp"
     tools:context=".MainActivity">
 
-    <!-- HORNÍ LIŠTA: Peníze vlevo nahoře v pilulce -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/voditkoPolovina"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.50" />
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/kartaPenize"
         android:layout_width="wrap_content"
@@ -58,17 +64,17 @@
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/kartaPivo"
-        android:layout_width="190dp"
-        android:layout_height="190dp"
-        android:layout_marginTop="16dp"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
         app:cardBackgroundColor="#FFF1D6"
-        app:cardCornerRadius="95dp"
-        app:cardElevation="6dp"
+        app:cardCornerRadius="120dp"
+        app:cardElevation="8dp"
+        app:layout_constraintBottom_toTopOf="@id/voditkoPolovina"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/kartaPenize"
         app:strokeColor="#F59E0B"
-        app:strokeWidth="3dp">
+        app:strokeWidth="4dp">
 
         <ImageView
             android:id="@+id/obrazekPivo"
@@ -77,7 +83,7 @@
             android:clickable="true"
             android:contentDescription="Klikni na pivo"
             android:focusable="true"
-            android:padding="20dp"
+            android:padding="24dp"
             android:scaleType="fitCenter"
             android:src="@mipmap/ic_launcher" />
     </com.google.android.material.card.MaterialCardView>
@@ -86,11 +92,11 @@
         android:id="@+id/menuZalozky"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/kartaPivo">
+        app:layout_constraintTop_toBottomOf="@id/voditkoPolovina">
 
         <Button
             android:id="@+id/tlacitkoVylepseni"
@@ -123,8 +129,13 @@
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
         android:clipToPadding="false"
+        android:fadeScrollbars="false"
+        android:paddingEnd="10dp"
         android:paddingBottom="16dp"
-        android:scrollbars="none"
+        android:scrollbarSize="6dp"
+        android:scrollbarStyle="outsideOverlay"
+        android:scrollbarThumbVertical="@drawable/posuvnik_palec"
+        android:scrollbars="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -139,120 +150,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:visibility="visible">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="#E8D8C3"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <Button
-                            android:id="@+id/tlacitkoPivoLvl1"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Level 1:"
-                            android:textColor="#FFFFFF"
-                            android:textStyle="bold"
-                            app:backgroundTint="#5D4037"
-                            app:cornerRadius="12dp" />
-
-                        <!-- Pod-upgrady pro Level 1 -->
-                        <LinearLayout
-                            android:id="@+id/podVylepseniLvl1"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical">
-
-                            <Button
-                                android:id="@+id/tlacitkoKlik1"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="#3E2723"
-                                app:backgroundTint="#FFF3DC"
-                                app:cornerRadius="10dp" />
-
-                            <Button
-                                android:id="@+id/tlacitkoPasivni1"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="Pasivní příjem"
-                                android:textColor="#3E2723"
-                                app:backgroundTint="#FFF3DC"
-                                app:cornerRadius="10dp" />
-
-                            <Button
-                                android:id="@+id/tlacitkoKombo1"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="+ Vyšší kombo  •  50 Kč"
-                                android:textColor="#3E2723"
-                                app:backgroundTint="#FFF3DC"
-                                app:cornerRadius="10dp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="#E8D8C3"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <Button
-                            android:id="@+id/tlacitkoPivoLvl2"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Level 2: Jedenáctka  •  200 Kč"
-                            android:textColor="#FFFFFF"
-                            android:textStyle="bold"
-                            app:backgroundTint="#B45309"
-                            app:cornerRadius="12dp" />
-
-                        <LinearLayout
-                            android:id="@+id/podVylepseniLvl2"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-
-                            <Button
-                                android:id="@+id/tlacitkoKlik2"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="+ Výdělek klikem  •  100 Kč"
-                                android:textColor="#3E2723"
-                                app:backgroundTint="#FFF3DC"
-                                app:cornerRadius="10dp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-            </LinearLayout>
+                android:visibility="visible" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/sekceStatistiky"
@@ -285,16 +183,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Výdělek za klik: 1 Kč"
-                        android:textColor="#5D4037"
-                        android:textSize="16sp" />
-
-                    <TextView
-                        android:id="@+id/textPasivniPrijem"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Pasivní příjem: 0 Kč/s"
+                        android:text="Celkem vyděláno: 0 Kč"
                         android:textColor="#5D4037"
                         android:textSize="16sp" />
                 </LinearLayout>
