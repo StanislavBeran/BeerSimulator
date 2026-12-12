@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.io.File;
 public class SpravceHry {
     private static final String SOUBOR_CONFIG = "config.cfg";
     private static final String SOUBOR_SAVE = "ulozena_hra.txt";
@@ -71,7 +71,7 @@ public class SpravceHry {
             }
         }
 
-        try (FileOutputStream fos = context.openFileOutput(SOUBOR_SAVE, Context.MODE_PRIVATE)) {
+        try (FileOutputStream fos = new FileOutputStream(getSaveSoubor(context))) {
             fos.write(sb.toString().getBytes());
         } catch (IOException e) {
             e.printStackTrace();
@@ -79,7 +79,7 @@ public class SpravceHry {
     }
 
     public void nactiHru(Context context) {
-        try (FileInputStream fis = context.openFileInput(SOUBOR_SAVE);
+        try (FileInputStream fis = new FileInputStream(getSaveSoubor(context));
              BufferedReader br = new BufferedReader(new InputStreamReader(fis))) {
 
             String radek;
@@ -99,7 +99,6 @@ public class SpravceHry {
                 } else if (klic.equals("celkemVydelano")) {
                     celkemVydelano = Long.parseLong(hodnota);
                 } else if (klic.startsWith("upgrade_")) {
-                    // Formát: upgrade_1_KLIK
                     String[] castiKlice = klic.split("_");
                     int level = Integer.parseInt(castiKlice[1]);
                     String typ = castiKlice[2];
@@ -107,7 +106,7 @@ public class SpravceHry {
                     if (p != null) {
                         for (Vylepseni v : p.vylepseni) {
                             if (v.typ.equals(typ)) {
-                                v.pocetKoupenych = Integer.parseInt(hodnota);
+                                v.pocetKoupenych = Math.min(Integer.parseInt(hodnota), Vylepseni.MAX_UROVEN);
                             }
                         }
                     }
@@ -117,7 +116,47 @@ public class SpravceHry {
 
         }
     }
-
+    public long getVydelekZaKlik() {
+        Pivo aktualni = najdiPivo(aktualniLevel);
+        long soucet = (aktualni != null) ? aktualni.zakladZaKlik : 1;
+        for (Pivo p: piva) {
+            if (p.level <= aktualniLevel){
+                for(Vylepseni v : p.vylepseni){
+                    if(v.typ.equals("KLIK")) {
+                        soucet += v.pocetKoupenych * v.hodnota;
+                    }
+                }
+            }
+        }
+        return soucet;
+    }
+    public long getAutomatickyVydelekZaSekundu(){
+        long soucet = 0;
+        for (Pivo p : piva){
+            if(p.level <= aktualniLevel) {
+                for (Vylepseni v : p.vylepseni){
+                    if(v.typ.equals("AUTO")){
+                        soucet += v.pocetKoupenych * v.hodnota;
+                    }
+                }
+            }
+        }
+        return soucet;
+    }
+    public long getSanceNaCritical() {
+        long sance = 0;
+        for (Pivo p : piva){
+            for (Vylepseni v : p.vylepseni) {
+                if (v.typ.equals("CRIT")){
+                    sance += v.pocetKoupenych * v.hodnota;
+                }
+            }
+        }
+        return Math.min (sance, 100);
+    }
+    private File getSaveSoubor(Context context) {
+        return new File(context.getExternalFilesDir(null), SOUBOR_SAVE);
+    }
     public Pivo najdiPivo(int level) {
         for (Pivo p : piva) {
             if (p.level == level) return p;

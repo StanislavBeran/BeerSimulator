@@ -27,17 +27,32 @@
         app:layout_constraintTop_toTopOf="parent"
         app:strokeColor="#F59E0B"
         app:strokeWidth="1.5dp">
-
-        <TextView
-            android:id="@+id/textPenize"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="18dp"
-            android:paddingVertical="10dp"
-            android:text="0 Kč"
-            android:textColor="#3E2723"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:paddingVertical="10dp">
+            <TextView
+                android:id="@+id/textPenize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 Kč"
+                android:textColor="#3E2723"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/textZaSekundu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="+0 Kč/s"
+                android:textColor="#D97706"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
@@ -80,6 +95,7 @@
             android:id="@+id/obrazekPivo"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@drawable/pivo_zare"
             android:clickable="true"
             android:contentDescription="Klikni na pivo"
             android:focusable="true"

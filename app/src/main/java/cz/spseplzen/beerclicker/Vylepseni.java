@@ -7,6 +7,7 @@ public class Vylepseni {
     public long hodnota;
     public double nasobitelCeny;
     public int pocetKoupenych = 0;
+    public static final int MAX_UROVEN = 10;
 
     public Vylepseni(String typ, String nazev, long zakladniCena, long hodnota, double nasobitelCeny) {
         this.typ = typ;
@@ -17,5 +18,8 @@ public class Vylepseni {
     }
     public long getAktualniCena() {
         return Math.round(zakladniCena * Math.pow(nasobitelCeny, pocetKoupenych));
+    }
+    public boolean jeNaMaximu(){
+        return pocetKoupenych >= MAX_UROVEN;
     }
 }

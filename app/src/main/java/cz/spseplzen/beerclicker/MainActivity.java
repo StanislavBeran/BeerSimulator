@@ -5,6 +5,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -20,11 +22,13 @@ import java.io.InputStream;
 public class MainActivity extends AppCompatActivity {
 
     private SpravceHry hra;
-    private TextView textPenize, textCelkemKliknuti, textVydelekZaKlik;
+    private TextView textPenize, textCelkemKliknuti, textVydelekZaKlik, textZaSekundu;
     private ImageView obrazekPivo;
     private LinearLayout sekceVylepseni;
     private View sekceStatistiky;
     private Button tlacitkoVylepseni, tlacitkoStatistiky;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
         hra.nactiConfig(this);
         hra.nactiHru(this);
 
+        textZaSekundu = findViewById(R.id.textZaSekundu);
         textPenize = findViewById(R.id.textPenize);
         textCelkemKliknuti = findViewById(R.id.textCelkemKliknuti);
         textVydelekZaKlik = findViewById(R.id.textVydelekZaKlik);
@@ -46,8 +51,20 @@ public class MainActivity extends AppCompatActivity {
         ImageButton tlacitkoOdchod = findViewById(R.id.tlacitkoOdchod);
 
         obrazekPivo.setOnClickListener(v -> {
+            obrazekPivo.animate().cancel();
+            obrazekPivo.animate()
+                    .scaleX(1.1f)
+                    .scaleY(1.1f)
+                    .setDuration(60)
+                    .withEndAction(() -> obrazekPivo.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .start()).start();
             Pivo aktualni = hra.najdiPivo(hra.aktualniLevel);
-            long vydelek = (aktualni != null) ? aktualni.zakladZaKlik : 1;
+            long vydelek = hra.getVydelekZaKlik();
+            if(Math.random() * 100 < hra.getSanceNaCritical()){
+                vydelek *= 2;
+            }
             hra.penize += vydelek;
             hra.celkemVydelano += vydelek;
             hra.celkemKliknuti++;
@@ -131,19 +148,26 @@ public class MainActivity extends AppCompatActivity {
                     btnParams.setMargins(0, dp(4), 0, 0);
                     btnVylep.setLayoutParams(btnParams);
                     btnVylep.setCornerRadius(dp(10));
-                    btnVylep.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFF3DC")));
-                    btnVylep.setTextColor(Color.parseColor("#3E2723"));
-                    btnVylep.setText(vylep.nazev + " (" + vylep.pocetKoupenych + "x)  •  " + vylep.getAktualniCena() + " Kč");
+                    if (vylep.jeNaMaximu()) {
+                        btnVylep.setText(vylep.nazev + " (" + vylep.pocetKoupenych + "/" + Vylepseni.MAX_UROVEN + ")  •  MAX");
+                        btnVylep.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E5DCD0")));
+                        btnVylep.setTextColor(Color.parseColor("#8D6E63"));
+                        btnVylep.setEnabled(false);
+                    } else {
+                        btnVylep.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFF3DC")));
+                        btnVylep.setTextColor(Color.parseColor("#3E2723"));
+                        btnVylep.setText(vylep.nazev + " (" + vylep.pocetKoupenych + "/" + Vylepseni.MAX_UROVEN + ")  •  " + vylep.getAktualniCena() + " Kč");
 
-                    btnVylep.setOnClickListener(v -> {
-                        long cena = vylep.getAktualniCena();
-                        if (hra.penize >= cena) {
-                            hra.penize -= cena;
-                            vylep.pocetKoupenych++;
-                            aktualizujTexty();
-                            vykresliVylepseni();
-                        }
-                    });
+                        btnVylep.setOnClickListener(v -> {
+                            long cena = vylep.getAktualniCena();
+                            if (!vylep.jeNaMaximu() && hra.penize >= cena) {
+                                hra.penize -= cena;
+                                vylep.pocetKoupenych++;
+                                aktualizujTexty();
+                                vykresliVylepseni();
+                            }
+                        });
+                    }
                     obsahKarty.addView(btnVylep);
                 }
             }
@@ -166,6 +190,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void aktualizujTexty() {
         textPenize.setText(hra.penize + " Kč");
+        textZaSekundu.setText("+" + hra.getAutomatickyVydelekZaSekundu() + " Kč/s");
         textCelkemKliknuti.setText("Celkem kliknutí: " + hra.celkemKliknuti);
         textVydelekZaKlik.setText("Celkem vyděláno: " + hra.celkemVydelano + " Kč");
     }
@@ -173,4 +198,30 @@ public class MainActivity extends AppCompatActivity {
     private int dp(int hodnota) {
         return Math.round(hodnota * getResources().getDisplayMetrics().density);
     }
+
+    private final Runnable autoKliker = new Runnable() {
+        @Override
+        public void run() {
+            long autoVydelek = hra.getAutomatickyVydelekZaSekundu();
+            if(autoVydelek > 0){
+                hra.penize += autoVydelek;
+                hra.celkemVydelano += autoVydelek;
+                aktualizujTexty();
+            }
+            handler.postDelayed(this, 1000);
+        }
+    };
+    @Override
+    protected void onResume() {
+        super.onResume();
+        handler.postDelayed(autoKliker, 1000);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(autoKliker);
+        hra.ulozHru(this);
+    }
+
 }
